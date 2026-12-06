@@ -99,27 +99,35 @@ const EXT=(()=>{
  // the show: a directed set (open, build, drop, release), not everything at once
  const BUILD_LOOKS=['frost','void','pulse'],DROP_LOOKS=['grid','chrome','laser','terrain','storm','tunnel'];
  const D=X.D={n:0,act:'',at:0,beatAt:0,wasBuild:false,bi:0,di:0,dropAt:-99};
+ const COPY={
+  build:['LISTEN CLOSER / IT IS CHARGING / HOLD YOUR BREATH','THE ROOM GOES QUIET / EVERY BEAT STACKS / HERE IT COMES','LOWER THE LIGHTS / FEEL THE FLOOR TIGHTEN / ALMOST'],
+  drop:['LET / IT / BREAK','ALL / IN / NOW','HANDS / UP / LOUD'],
+  release:['THE SOUND BECOMES LIGHT / EVERY FREQUENCY GETS A COLOR / NOTHING IS KEYFRAMED','DESCRIBE A LOOK / IT ARRIVES ON THE BEAT / NO TIMELINE NEEDED','RUNS IN YOUR BROWSER / NOTHING IS UPLOADED / BUILT FOR LIVE'],
+  outro:'BEAT TO SHADER / FREE AND OPEN SOURCE / PLAY IT YOURSELF'};
+ const REL_LOOKS=['bloom','pulse','void'],cp=(arr,n)=>arr[Math.max(0,n-1)%arr.length];
  const lk=id=>LOOKS.findIndex(l=>l.id===id);
  function act(name,o){D.act=name;D.at=performance.now();D.beatAt=E.f.beats;
   if(o.look)setLook(lk(o.look),true);
   if(o.mode)setMode(o.mode);if(o.text){$('#txt').value=o.text;KIN.setText(o.text)}
   ['react','speed','warp','grain','hue'].forEach(k=>{if(o[k]!=null)S.T[k]=o[k]});
   S.crtT=o.crt?1:0;S.fold=!!o.fold;$('#bFold').classList.toggle('on',S.fold);syncUI()}
+ X.act=act;X.COPY=COPY;
  function director(f,t){
   const bs=E.f.beats-D.beatAt;
   S.T.hue=.12+.4*(.5+.5*Math.sin(t*.035+D.n));
   if(f.build>.55&&!D.wasBuild&&D.act!=='build'&&performance.now()-D.at>4000){D.wasBuild=true;
-   act('build',{look:BUILD_LOOKS[D.bi++%BUILD_LOOKS.length],mode:'lyric',text:D.n%2?'HOLD ON / HERE IT COMES / THREE TWO ONE':'IT STARTS QUIET / THEN IT BUILDS / LISTEN',react:.5,speed:.3,grain:.3,crt:0});S.glitch=Math.max(S.glitch,.5)}
+   act('build',{look:BUILD_LOOKS[D.bi++%BUILD_LOOKS.length],mode:'lyric',text:cp(COPY.build,D.n+1),react:.5,speed:.3,grain:.3,crt:0});S.glitch=Math.max(S.glitch,.5)}
   if(f.build<.2)D.wasBuild=false;
   if(D.act==='build'){S.T.react=Math.min(.85,.5+f.build*.4);S.T.speed=.3+f.build*.3}
   if(D.act==='drop'){
    if(bs>=8&&D.step<8){D.step=8;setMode('off')}
-   if(bs>=24&&D.step<24){D.step=24;act('drop',{look:DROP_LOOKS[D.di++%DROP_LOOKS.length],mode:'lyric',text:'FEEL THE DROP / WINTER NEVER / SOUNDED THIS LOUD',react:.8,speed:.55,grain:.2,crt:D.n%3===0?1:0});D.act='drop';D.beatAt=E.f.beats-25;D.step=24}
+   if(bs>=16&&D.step<16){D.step=16;act('drop',{look:REL_LOOKS[(D.n-1)%REL_LOOKS.length],mode:'lyric',text:cp(COPY.release,D.n),react:.55,speed:.4,grain:.25,crt:0});D.act='drop';D.beatAt=E.f.beats-17;D.step=16}
+   if(bs>=40&&D.step<40&&D.n>=1){D.step=40;act('drop',{look:'aurora',mode:'lyric',text:COPY.outro,react:.4,speed:.3,grain:.3,crt:0});D.act='drop';D.beatAt=E.f.beats-41;D.step=40}
   }
   if(D.act==='open'&&performance.now()-D.at>24000&&!D.wasBuild){} 
  }
  E.on((t,f)=>{if(!X.show||t!=='drop'||performance.now()-D.t0<11000)return;D.n++;D.dropAt=performance.now();D.step=0;
-  act('drop',{look:DROP_LOOKS[D.di++%DROP_LOOKS.length],mode:'slam',text:'FEEL / THE / DROP',react:.85,speed:.6,warp:.4,grain:.2,crt:0});S.glitch=Math.max(S.glitch,.7)});
+  act('drop',{look:DROP_LOOKS[D.di++%DROP_LOOKS.length],mode:'slam',text:cp(COPY.drop,D.n),react:.85,speed:.6,warp:.4,grain:.2,crt:0});S.glitch=Math.max(S.glitch,.7)});
  async function show(){
   try{await E.demo()}catch(e){toast('COULD NOT START AUDIO');return}
   begin();X.show=true;D.t0=performance.now();D.n=0;KIN.meta=false;if(X.auto)auto();if(X.parts)parts();if(!X.parts)parts();
