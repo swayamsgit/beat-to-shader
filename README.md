@@ -4,9 +4,9 @@ Audio in. Light out. A live visuals instrument that runs in the browser: it list
 
 **Live:** https://beat-to-shader.pages.dev
 
-![Chrome look](docs/look-chrome.png)
-![Scope look with CRT](docs/look-scope-crt.png)
-![New looks and camera layer](docs/new-looks.png)
+![Chrome look](docs/1-look-chrome.png)
+![Scope look with CRT](docs/2-look-scope-crt.png)
+![New looks and camera layer](docs/3-new-looks.png)
 
 Built for the Creators AI Winter Challenge.
 
