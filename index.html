@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BEAT→SHADER · live visuals from sound</title>
+<meta name="description" content="Audio in, light out. Real-time beat detection drives WebGL shaders and kinetic type. Describe a look in plain English. Runs in your browser.">
+<meta name="theme-color" content="#05060a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305060a'/%3E%3Cpath d='M8 34h8l6-18 8 34 8-26 6 10h12' fill='none' stroke='%239fe4ff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head>
+<body class="intro">
+<div id="chk"></div>
+<canvas id="gl"></canvas><canvas id="type"></canvas>
+<div id="flash"></div>
+<div id="hud">
+ <div id="rail"><span>BEAT</span><i>→</i><span>SHADER</span><em>WINTER ’26</em></div>
+ <div id="tl"><div class="k">SIGNAL</div><b id="srcname">NO SIGNAL</b><div id="state"></div><canvas id="tlc" width="480" height="64"></canvas></div>
+ <div id="tr"><div id="bpm">---</div><div class="k">BPM</div><div id="leds"><i></i><i></i><i></i><i></i></div><div class="k" style="margin-top:12px">MOOD</div><div id="mood">—</div></div>
+ <div id="out" class="grp"><div class="row"><button id="bCrt" title="CRT">CRT</button><button id="bAlpha" title="Transparent background">ALPHA</button><button id="bRec" title="Record WebM">● REC</button><button id="bShare" title="Copy a link to this look">LINK</button><button id="bObs" title="OBS browser source URL">OBS</button></div></div>
+ <div id="out2" class="grp"><div class="row"><button id="bCam" title="Camera layer (B)">CAM</button><button id="bAuto" title="Auto-VJ (V)">AUTO-VJ</button><button id="bMidi" title="Connect a MIDI controller">MIDI</button><button id="bSafe" title="Photosensitive-safe mode: no flashes, softer glitch (N)">SAFE</button></div></div>
+ <canvas id="spec"></canvas>
+ <div id="bottom">
+  <div id="cues"></div>
+  <form id="cmd" autocomplete="off"><span class="pr">›</span><input id="cmdin" placeholder='describe it: "switch to a grainy 1980s CRT oscilloscope on the chorus drop"' spellcheck="false"><button type="submit" title="Apply">↵</button></form>
+  <div id="deck">
+   <div class="grp" id="sources"><div class="k">SOURCE</div><div class="row"><button data-src="demo">▶ DEMO</button><button data-src="mic">● MIC</button><button data-src="file">⤒ FILE</button></div></div>
+   <div class="grp"><div class="k">LOOK · 1–9</div><div class="row" id="pads"></div></div>
+   <div class="grp"><div class="k">TYPE · Q W E R T</div><div class="row" id="modes"></div><input id="txt" value="FEEL THE DROP / WINTER NEVER SOUNDED THIS LOUD" spellcheck="false" title="Words. Separate lines with /"></div>
+   <div class="grp" id="scenes"><div class="k">SCENES · [ ]</div><div class="row" id="slots"></div><div class="row" style="flex:0;margin-top:6px"><button id="bSave" title="Store the current look in the selected slot">SAVE ▸ SLOT</button></div></div>
+   <div class="grp"><div class="k">PERFORM · A S D F</div><div class="row perf"><button data-hit="a">PULSE</button><button data-hit="s">GLITCH</button><button data-hit="d">SLAM</button><button data-hit="f">COLOR</button></div></div>
+   <div class="grp"><div class="k">KNOBS</div><div class="row" id="knobs"></div></div>
+</div>
+  </div>
+ </div>
+</div>
+<div id="intro">
+ <div class="big"><span>BEAT</span><span class="ar">→</span><span>SHADER</span></div>
+ <p>Audio in. Light out.</p>
+ <div class="go"><button data-src="demo" class="hero">▶ PLAY THE DEMO TRACK</button><button data-src="mic">● USE MY MIC</button><button data-src="file">⤒ DROP A FILE</button></div>
+ <small>Everything runs in your browser. Nothing is uploaded. Headphones recommended.</small>
+</div>
+<div id="toast"></div><div id="drop">DROP AUDIO ANYWHERE</div>
+<input type="file" id="file" accept="audio/*" hidden>
+<script src="shaders.js"></script><script src="audio.js"></script><script src="kinetic.js"></script><script src="nl.js"></script><script src="app.js"></script><script src="extra.js"></script>
+</body></html>
