@@ -6,7 +6,7 @@ const glc=$('#gl'),tyc=$('#type'),spc=$('#spec');
 const gl=glc.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:false,powerPreference:'high-performance'})||glc.getContext('experimental-webgl');
 const tx=tyc.getContext('2d'),sx=spc.getContext('2d');
 const KNOBS=[['react','REACT'],['speed','SPEED'],['warp','WARP'],['grain','GRAIN'],['hue','HUE']];
-const MODES=[['slam','SLAM','Q'],['stack','STACK','W'],['wave','WAVE','E'],['marquee','MARQ','R'],['glitch','GLITCH','T'],['off','OFF','Y']];
+const MODES=[['slam','SLAM','Q'],['stack','STACK','W'],['wave','WAVE','E'],['marquee','MARQ','R'],['glitch','GLITCH','T'],['lyric','LYRIC','U'],['off','OFF','Y']];
 const S={look:0,prev:-1,wipe:2,P:{react:.7,speed:.5,warp:.35,grain:.25,hue:0},T:{react:.7,speed:.5,warp:.35,grain:.25,hue:0},crt:0,crtT:0,glitch:0,glitchT:0,mode:'slam',alpha:false,cues:[],hud:true,beatInBar:0,quality:1};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)};
 if(!gl){document.body.innerHTML='<div style="padding:40px;font:14px monospace">WebGL is not available in this browser.</div>';throw 0}
@@ -19,7 +19,7 @@ function build(i){
  const v=compile(gl.VERTEX_SHADER,VERT),f=compile(gl.FRAGMENT_SHADER,HEAD+LOOKS[i].body+MAIN);if(!v||!f)return null;
  const p=gl.createProgram();gl.attachShader(p,v);gl.attachShader(p,f);gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);
  if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.error(gl.getProgramInfoLog(p));return null}
- const U={};['uRes','uTime','uAcc','uBass','uMid','uHigh','uBeat','uEnergy','uBuild','uDrop','uCent','uReact','uSpeed','uWarp','uGrain','uHue','uCRT','uGlitch','uAlpha','uWipe','uTex','uCam','uCamOn','uCamAsp'].forEach(n=>U[n]=gl.getUniformLocation(p,n));
+ const U={};['uRes','uTime','uAcc','uBass','uMid','uHigh','uBeat','uEnergy','uBuild','uDrop','uCent','uReact','uSpeed','uWarp','uGrain','uHue','uCRT','uGlitch','uAlpha','uWipe','uTex','uCam','uCamOn','uCamAsp','uFold','uPunch'].forEach(n=>U[n]=gl.getUniformLocation(p,n));
  return progs[i]={p,U};
 }
 quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
@@ -33,7 +33,7 @@ function draw(i,t,wipe){
  const pr=build(i);if(!pr)return;const u=pr.U,f=E.f;gl.useProgram(pr.p);
  gl.uniform2f(u.uRes,W,H);gl.uniform1f(u.uTime,t);gl.uniform1f(u.uAcc,f.acc);gl.uniform1f(u.uBass,f.bass);gl.uniform1f(u.uMid,f.mid);gl.uniform1f(u.uHigh,f.high);gl.uniform1f(u.uBeat,f.beat);gl.uniform1f(u.uEnergy,f.energy);gl.uniform1f(u.uBuild,f.build);gl.uniform1f(u.uDrop,f.drop);gl.uniform1f(u.uCent,f.cent);
  const P=S.P;gl.uniform1f(u.uReact,P.react);gl.uniform1f(u.uSpeed,.2+P.speed*1.6);gl.uniform1f(u.uWarp,P.warp);gl.uniform1f(u.uGrain,P.grain);gl.uniform1f(u.uHue,P.hue);gl.uniform1f(u.uCRT,S.crt);gl.uniform1f(u.uGlitch,S.glitch);gl.uniform1f(u.uAlpha,S.alpha?1:0);gl.uniform1f(u.uWipe,wipe);
- gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(u.uTex,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,S.camTex||tex);gl.uniform1i(u.uCam,1);gl.uniform1f(u.uCamOn,S.camOn?1:0);gl.uniform1f(u.uCamAsp,S.camAsp||1.78);gl.activeTexture(gl.TEXTURE0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(u.uTex,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,S.camTex||tex);gl.uniform1i(u.uCam,1);gl.uniform1f(u.uCamOn,S.camOn?1:0);gl.uniform1f(u.uCamAsp,S.camAsp||1.78);gl.uniform1f(u.uFold,S.fold?1:0);gl.uniform1f(u.uPunch,S.punch||0);gl.activeTexture(gl.TEXTURE0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
 
 /* ---------- UI build ---------- */
@@ -94,7 +94,7 @@ function flash(a){const f=$('#flash');f.style.transition='none';f.style.opacity=
 
 /* ---------- share / OBS / record ---------- */
 function hashState(extra){const o=JSON.parse(stateStr());o.t=$('#txt').value;return '#'+encodeURIComponent(JSON.stringify(o))+(extra||'')}
-function loadHash(){try{const h=decodeURIComponent(location.hash.slice(1));if(!h||h[0]!=='{')return;const o=JSON.parse(h);const i=LOOKS.findIndex(l=>l.id===o.look);if(i>=0){S.look=i}['react','speed','warp','grain','hue'].forEach(k=>{if(typeof o[k]==='number'){S.T[k]=o[k];S.P[k]=o[k]}});S.crtT=o.crt?1:0;S.crt=S.crtT;if(o.mode&&NL.modes[o.mode]||o.mode==='off'){S.mode=o.mode;KIN.mode=o.mode}if(o.t){$('#txt').value=o.t;KIN.setText(o.t)}}catch(e){}}
+function loadHash(){try{const h=decodeURIComponent(location.hash.slice(1));if(!h||h[0]!=='{')return;const o=JSON.parse(h);const i=LOOKS.findIndex(l=>l.id===o.look);if(i>=0){S.look=i}['react','speed','warp','grain','hue'].forEach(k=>{if(typeof o[k]==='number'){S.T[k]=o[k];S.P[k]=o[k]}});S.crtT=o.crt?1:0;S.crt=S.crtT;if(o.mode&&NL.modes[o.mode]||o.mode==='off'||o.mode==='lyric'){S.mode=o.mode;KIN.mode=o.mode}if(o.t){$('#txt').value=o.t;KIN.setText(o.t)}}catch(e){}}
 function copy(txt,msg){(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(msg),()=>{prompt('Copy this link',txt)})}
 $('#bShare').onclick=()=>copy(location.origin+location.pathname+hashState(),'LOOK LINK COPIED');
 $('#bObs').onclick=()=>copy(location.origin+location.pathname+'?obs=1&src=mic'+hashState(),'OBS URL COPIED · ADD AS BROWSER SOURCE');
@@ -114,7 +114,7 @@ window.__rec=()=>rec;
 
 /* ---------- keys ---------- */
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();
- if(k>='1'&&k<='9'&&k.length===1)setLook(+k-1);if((typeof EXT!=='undefined'&&EXT)&&EXT.key(k,e))return;const mm={q:'slam',w:'stack',e:'wave',r:'marquee',t:'glitch',y:'off'};if(mm[k])setMode(mm[k]);
+ if(k>='1'&&k<='9'&&k.length===1)setLook(+k-1);if((typeof EXT!=='undefined'&&EXT)&&EXT.key(k,e))return;const mm={q:'slam',w:'stack',e:'wave',r:'marquee',t:'glitch',u:'lyric',y:'off'};if(mm[k])setMode(mm[k]);
  if(k==='h'){S.hud=!S.hud;document.body.classList.toggle('nohud',!S.hud)}if(k==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
  if(k==='c'){S.crtT=S.crtT>.5?0:1;syncUI()}if(k===' '){e.preventDefault();E.toggle()}if(k==='/'||k==='enter'){e.preventDefault();$('#cmdin').focus()}});
 
@@ -147,7 +147,7 @@ function loop(now){
   if(f.beats!==lastB){lastB=f.beats;ledEls.forEach((l,i)=>l.classList.toggle('on',i===S.beatInBar))}
   drawSpec(f);if(E.name&&$('#srcname').textContent!==E.name)$('#srcname').textContent=E.name;
  }
- if(rec&&xc){xx.clearRect(0,0,xc.width,xc.height);xx.drawImage(glc,0,0);xx.drawImage(tyc,0,0,xc.width,xc.height)}
+ if(rec&&xc){xx.clearRect(0,0,xc.width,xc.height);xx.drawImage(glc,0,0);if(typeof EXT!=='undefined'&&EXT.parts)xx.drawImage(EXT.fxc,0,0,xc.width,xc.height);xx.drawImage(tyc,0,0,xc.width,xc.height)}
 }
 function drawSpec(f){
  const w=spc.width,h=spc.height;sx.clearRect(0,0,w,h);const n=72,bw=w/n,T=E.tex;

@@ -7,7 +7,7 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 uRes;uniform float uTime,uAcc,uBass,uMid,uHigh,uBeat,uEnergy,uBuild,uDrop,uCent,uReact,uSpeed,uWarp,uGrain,uHue,uCRT,uGlitch,uAlpha,uWipe;
-uniform sampler2D uTex,uCam;uniform float uCamOn,uCamAsp;
+uniform sampler2D uTex,uCam;uniform float uCamOn,uCamAsp,uFold,uPunch;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 hash2(vec2 p){return vec2(hash(p),hash(p+19.19));}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -23,7 +23,8 @@ void main(){
  vec2 uv=gl_FragCoord.xy/uRes;vec2 asp=vec2(uRes.x/uRes.y,1.);
  if(uWipe<1.5){vec2 cell=floor(gl_FragCoord.xy/vec2(56.,56.));if(hash(cell+floor(uTime*0.))>uWipe)discard;}
  if(uCRT>.01){vec2 q=uv*2.-1.;q*=1.+uCRT*.07*dot(q,q);uv=q*.5+.5;if(abs(q.x)>1.||abs(q.y)>1.){gl_FragColor=vec4(0.,0.,0.,1.);return;}}
- vec2 p=(uv-.5)*asp;
+ vec2 p=(uv-.5)*asp;p*=1.-uPunch*.07;
+ if(uFold>.5){float fa=atan(p.y,p.x),fr=length(p),fs=1.0472;fa=abs(mod(fa+uTime*.03,fs)-fs*.5);p=vec2(cos(fa),sin(fa))*fr;}
  float row=floor(uv.y*28.),tk=floor(uTime*14.);
  float gs=uGlitch*step(.55,hash(vec2(row,tk)));
  p.x+=gs*.07*(hash(vec2(row,tk+3.))-.5);
@@ -240,6 +241,57 @@ vec3 look(vec2 p){
  col+=pal(uHue+.6)*.05*fbm(p*3.+t);
  col+=vec3(1.)*pow(max(f-1.3,0.),1.4)*.1*(.4+uBeat);
  col*=1.+uDrop*1.3;
+ return col;
+}`}
+,{id:'laser',name:'LASER',body:`
+vec3 look(vec2 p){
+ vec3 col=vec3(.005,.006,.014);
+ float t=uAcc*.3*uSpeed;
+ for(int i=0;i<7;i++){float fi=float(i);
+  float ang=(fi-3.)*.2+sin(t*(.6+fi*.13)+fi)*.5*(.35+uReact*.65)+uBeat*uReact*.07*sin(fi*5.);
+  vec2 o=vec2((fi-3.)*.3,-.62);
+  vec2 d=vec2(sin(ang),cos(ang));
+  vec2 q=p-o;float along=dot(q,d);float perp=abs(q.x*d.y-q.y*d.x);
+  float b=spec(.04+fi*.08);float w=.007+.006*b;
+  float beam=step(0.,along)*(w/(perp+w*.6))*(.35+b*1.1+uBeat*uReact*.8);
+  col+=pal(fi*.14+uHue+.05+t*.03)*beam*.42*exp(-along*.35);
+ }
+ col+=pal(uHue+.6)*fbm(p*2.+vec2(0.,t*.4))*.06*(.5+uMid);
+ col*=1.+uDrop*1.2;
+ return col;
+}`},
+{id:'terrain',name:'TERRAIN',body:`
+vec3 look(vec2 p){
+ float t=uAcc*.3*uSpeed;
+ vec3 col=mix(vec3(.012,.004,.03),pal(.82+uHue)*.14,smoothstep(-.1,.55,p.y));
+ float sd=length(p-vec2(0.,.2));
+ col+=pal(.04+uHue)*smoothstep(.24,.22,sd)*(.5+uBass*uReact)*(.6+.4*step(0.,sin(p.y*70.+uTime*2.)));
+ for(int i=0;i<18;i++){float fi=float(i);
+  float wz=fi/18.-t*.1;float zz=fract(wz);
+  float d=zz;float y0=mix(.06,-.55,d*d);float sc=mix(.12,1.,d);
+  float sx=p.x/sc;
+  float h=(noise(vec2(p.x*2.2+fi*.0,wz*9.))-.3)*.5*(.45+uReact*.8)+spec(abs(p.x)*.45)*.28*uReact*(1.-d*.4);
+  float y=y0+h*sc;
+  float l=smoothstep(.005*sc+.0025,0.,abs(p.y-y));
+  col+=pal(.55+uHue+d*.35)*l*(.25+d)*(.7+uBeat*uReact*1.2)*smoothstep(0.,.08,d);
+ }
+ col*=1.+uDrop*1.2;
+ return col;
+}`},
+{id:'void',name:'VOID',body:`
+vec3 look(vec2 p){
+ float r=length(p),a=atan(p.y,p.x);float t=uAcc*.25*uSpeed;
+ vec3 col=vec3(.003,.004,.01);
+ vec2 sg=floor(p*70.);float sh=hash(sg);
+ col+=vec3(1.)*step(.993,sh)*(.4+.6*sin(uTime*2.+sh*40.))*.6;
+ float sw=fbm(vec2(a*2.5+t*4./(r+.18),r*8.));
+ float disk=smoothstep(.17,.25,r)*smoothstep(.85,.3,r)*(.35+sw*1.5);
+ col+=pal(r*.9+uHue+sw*.25)*disk*(1.+uBass*uReact*1.6+uBeat*uReact*.8);
+ col+=pal(uHue+.1)*exp(-abs(r-.175)*55.)*(1.1+uBeat*2.);
+ float v=spec(abs(a)/3.14159*.7+.02);
+ col+=pal(.7+uHue)*exp(-abs(r-(.3+v*.35*uReact))*30.)*.35*v;
+ col*=smoothstep(.15,.17,r);
+ col*=1.+uDrop*1.4;
  return col;
 }`}
 ];

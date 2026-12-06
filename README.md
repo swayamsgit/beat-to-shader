@@ -14,11 +14,15 @@ Built for the Creators AI Winter Challenge.
 
 - **Sources:** built-in synthesized demo track, live microphone, or any audio file (drag and drop).
 - **Analysis (Web Audio API, in the browser):** bass / mid / high bands, spectral-flux onset detection, BPM estimate, build and drop detection, a simple energy and brightness based mood readout. No audio leaves the page.
-- **Nine GLSL looks:** Aurora, Scope (real waveform and spectrum ring), Grid (synthwave), Chrome (liquid metal), Tunnel (prism kaleidoscope), Frost (ice and snow), Sonar (radial spectrum with ping rings), Storm (warp streaks that stretch on builds), Bloom (metaballs per band). Glitch wipe between looks, CRT / scanline / grain post effects.
+- **Twelve GLSL looks:** Aurora, Scope (real waveform and spectrum ring), Grid (synthwave), Chrome (liquid metal), Tunnel (prism kaleidoscope), Frost (ice and snow), Sonar (radial spectrum with ping rings), Storm (warp streaks that stretch on builds), Bloom (metaballs per band), Laser (beam fan), Terrain (wireframe ridges), Void (black-hole accretion disk). Glitch wipe between looks, CRT / scanline / grain post effects.
 - **Kinetic type:** slam, stack, wave, marquee, glitch-decode. Words react to every beat with RGB split.
 - **Natural-language control:** type "switch to a grainy 1980s CRT oscilloscope on the chorus drop". A Gemini call (free tier, server side in a Cloudflare Pages Function) turns it into a look config and a trigger. A local keyword parser runs if the model is unavailable. Triggers: now, on the drop, on the build, every N bars or beats.
 - **Output:** record canvas plus audio to WebM, with an alpha (transparent) mode, a shareable look link, and an OBS browser source URL (`?obs=1`).
 
+- **Watch the show:** one tap on the intro screen starts the demo track, Auto-VJ, particles and the lyric sequencer with the interface hidden. Great for demos and recordings.
+- **Lyric sequencer:** type lines separated by `/`, pick LYRIC, and one line plays per bar with a word revealed on each beat.
+- **Particles and fold:** beat-driven particle bursts (a big one on every drop), a kaleidoscope fold, and a zoom punch on each beat.
+- **Help overlay:** press `?` for every key and tip.
 - **Auto-VJ:** the engine switches look, type mode, hue and CRT on every drop and rotates looks every 8 bars.
 - **Camera layer:** webcam edge detection tinted by the current look and kicked by the beat. Frames stay in the browser.
 - **Scenes:** four slots with built-in presets; save your own (stored in localStorage).
@@ -36,7 +40,7 @@ npx serve .          # or any static server
 
 Natural-language control calls `/api/look`. To enable the model on Cloudflare Pages, add a secret `GEMINI_API_KEY` (optionally `GEMINI_MODEL`, default `gemini-3.1-flash-lite`). Without it, the local parser handles commands.
 
-Keys: `1-9` looks, `Q W E R T` type modes, `A S D F` hits, `V` Auto-VJ, `B` camera, `N` safe mode, `[ ]` scenes, `C` CRT, `H` hide HUD, `F` fullscreen, `Space` pause, `/` command bar.
+Keys: `1-9 0 - =` looks, `Q W E R T U Y` type modes, `P` particles, `K` fold, `?` help, `A S D F` hits, `V` Auto-VJ, `B` camera, `N` safe mode, `[ ]` scenes, `C` CRT, `H` hide HUD, `F` fullscreen, `Space` pause, `/` command bar.
 
 ## Files
 
