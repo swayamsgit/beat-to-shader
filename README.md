@@ -19,7 +19,7 @@ Built for the Creators AI Winter Challenge.
 - **Natural-language control:** type "switch to a grainy 1980s CRT oscilloscope on the chorus drop". A Gemini call (free tier, server side in a Cloudflare Pages Function) turns it into a look config and a trigger. A local keyword parser runs if the model is unavailable. Triggers: now, on the drop, on the build, every N bars or beats.
 - **Output:** record canvas plus audio to WebM, with an alpha (transparent) mode, a shareable look link, and an OBS browser source URL (`?obs=1`).
 
-- **Watch the show:** one tap on the intro screen starts the demo track, Auto-VJ, particles and the lyric sequencer with the interface hidden. Great for demos and recordings.
+- **Watch the show:** one tap on the intro screen starts a directed set on the demo track with the interface hidden: a calm open, a build, a hard cut on the drop (one look, one burst of particles, a few slammed words), then a quiet release. Looks rotate every drop. Press `H` for the controls.
 - **Lyric sequencer:** type lines separated by `/`, pick LYRIC, and one line plays per bar with a word revealed on each beat.
 - **Particles and fold:** beat-driven particle bursts (a big one on every drop), a kaleidoscope fold, and a zoom punch on each beat.
 - **Help overlay:** press `?` for every key and tip.

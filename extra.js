@@ -15,7 +15,7 @@ const EXT=(()=>{
   catch(e){toast('CAMERA BLOCKED OR MISSING')}
  }
  // safe mode
- const _flash=flash;flash=a=>_flash(X.safe?a*.15:a);
+ const _flash=flash;flash=a=>_flash(X.safe?a*.15:X.show?a*.4:a);
  function safe(){X.safe=!X.safe;$('#bSafe').classList.toggle('on',X.safe);toast(X.safe?'SAFE MODE · NO FLASHES, SOFTER GLITCH':'SAFE MODE OFF')}
  // scenes
  const BUILT=[
@@ -83,28 +83,52 @@ const EXT=(()=>{
   P.push({x:cx,y:cy,vx:drop?Math.cos(a)*sp:(Math.random()-.5)*30,vy:drop?Math.sin(a)*sp:-sp*(.6+Math.random()),l:1,d:.35+Math.random()*.5,s:(1+Math.random()*2.6),h:Math.random()})}}
  function drawParts(f,dt){
   if(!X.parts)return;const w=fxc.width,h=fxc.height,k=w/innerWidth;fx.clearRect(0,0,w,h);fx.globalCompositeOperation='lighter';
-  if(f.high>.3&&Math.random()<.5)emit(2);
+  if(!X.show&&f.high>.3&&Math.random()<.5)emit(2);
   for(let i=P.length-1;i>=0;i--){const p=P[i];p.l-=dt*p.d;if(p.l<=0){P.splice(i,1);continue}
    p.vy-=dt*20*(1+f.bass);p.x+=p.vx*dt*k*(1+f.mid);p.y+=p.vy*dt*k;p.vx*=1-dt*.4;
    const hue=((S.P.hue*360+190+p.h*90+f.cent*60)%360),r=p.s*k*(1+f.beat*1.4);
    fx.fillStyle=`hsla(${hue},95%,${62+f.beat*20}%,${p.l*.9})`;fx.beginPath();fx.arc(p.x,p.y,r,0,6.283);fx.fill()}
  }
  function parts(){X.parts=!X.parts;$('#bParts').classList.toggle('on',X.parts);fxc.style.display=X.parts?'block':'none';if(!X.parts)fx.clearRect(0,0,fxc.width,fxc.height);toast(X.parts?'PARTICLES ON':'PARTICLES OFF')}
- E.on((t,f)=>{if(!X.parts)return;if(t==='beat')emit(X.safe?4:14);if(t==='drop')emit(X.safe?30:170,true)});
+ E.on((t,f)=>{if(!X.parts)return;if(X.show){if(t==='drop')emit(X.safe?20:70,true);return}if(t==='beat')emit(X.safe?4:14);if(t==='drop')emit(X.safe?30:170,true)});
  function fold(){S.fold=!S.fold;$('#bFold').classList.toggle('on',S.fold);toast(S.fold?'KALEIDOSCOPE FOLD':'FOLD OFF')}
  const help=$('#help');function toggleHelp(){help.classList.toggle('on')}
  $('#bHelp').onclick=toggleHelp;$('#hx').onclick=toggleHelp;help.addEventListener('click',e=>{if(e.target===help)toggleHelp()});
  $('#bParts').onclick=parts;$('#bFold').onclick=fold;
  // the show: one tap, the engine performs
+ // the show: a directed set (open, build, drop, release), not everything at once
+ const BUILD_LOOKS=['frost','void','pulse'],DROP_LOOKS=['grid','chrome','laser','terrain','storm','tunnel'];
+ const D=X.D={n:0,act:'',at:0,beatAt:0,wasBuild:false,bi:0,di:0,dropAt:-99};
+ const lk=id=>LOOKS.findIndex(l=>l.id===id);
+ function act(name,o){D.act=name;D.at=performance.now();D.beatAt=E.f.beats;
+  if(o.look)setLook(lk(o.look),true);
+  if(o.mode)setMode(o.mode);if(o.text){$('#txt').value=o.text;KIN.setText(o.text)}
+  ['react','speed','warp','grain','hue'].forEach(k=>{if(o[k]!=null)S.T[k]=o[k]});
+  S.crtT=o.crt?1:0;S.fold=!!o.fold;$('#bFold').classList.toggle('on',S.fold);syncUI()}
+ function director(f,t){
+  const bs=E.f.beats-D.beatAt;
+  S.T.hue=.12+.4*(.5+.5*Math.sin(t*.035+D.n));
+  if(f.build>.55&&!D.wasBuild&&D.act!=='build'&&performance.now()-D.at>4000){D.wasBuild=true;
+   act('build',{look:BUILD_LOOKS[D.bi++%BUILD_LOOKS.length],mode:'lyric',text:D.n%2?'HOLD ON / HERE IT COMES / THREE TWO ONE':'IT STARTS QUIET / THEN IT BUILDS / LISTEN',react:.5,speed:.3,grain:.3,crt:0});S.glitch=Math.max(S.glitch,.5)}
+  if(f.build<.2)D.wasBuild=false;
+  if(D.act==='build'){S.T.react=Math.min(.85,.5+f.build*.4);S.T.speed=.3+f.build*.3}
+  if(D.act==='drop'){
+   if(bs>=8&&D.step<8){D.step=8;setMode('off')}
+   if(bs>=24&&D.step<24){D.step=24;act('drop',{look:DROP_LOOKS[D.di++%DROP_LOOKS.length],mode:'lyric',text:'FEEL THE DROP / WINTER NEVER / SOUNDED THIS LOUD',react:.8,speed:.55,grain:.2,crt:D.n%3===0?1:0});D.act='drop';D.beatAt=E.f.beats-25;D.step=24}
+  }
+  if(D.act==='open'&&performance.now()-D.at>24000&&!D.wasBuild){} 
+ }
+ E.on((t,f)=>{if(!X.show||t!=='drop'||performance.now()-D.t0<11000)return;D.n++;D.dropAt=performance.now();D.step=0;
+  act('drop',{look:DROP_LOOKS[D.di++%DROP_LOOKS.length],mode:'slam',text:'FEEL / THE / DROP',react:.85,speed:.6,warp:.4,grain:.2,crt:0});S.glitch=Math.max(S.glitch,.7)});
  async function show(){
   try{await E.demo()}catch(e){toast('COULD NOT START AUDIO');return}
-  begin();$('#txt').value='FEEL THE DROP / WINTER NEVER SOUNDED THIS LOUD / AUDIO IN LIGHT OUT / BEAT TO SHADER';KIN.setText($('#txt').value);
-  setMode('lyric');if(!X.auto)auto();if(!X.parts)parts();S.T.react=.85;syncKnobs();
+  begin();X.show=true;D.t0=performance.now();D.n=0;KIN.meta=false;if(X.auto)auto();if(X.parts)parts();if(!X.parts)parts();
+  act('open',{look:'aurora',mode:'lyric',text:'AUDIO IN / LIGHT OUT / BEAT TO SHADER',react:.45,speed:.35,warp:.3,grain:.3,crt:0});
   S.hud=false;document.body.classList.add('nohud');toast('THE SHOW · H BRINGS THE CONTROLS BACK');
  }
  $('#bShow').onclick=show;if(Q.has('show'))setTimeout(show,300);
  X.frame=(f,dt,t)=>{
-  S.punch=(f.beat*.6+f.drop*.8)*(X.safe?.2:1);drawParts(f,dt);
+  S.punch=(f.beat*.6+f.drop*.8)*(X.safe?.2:1);if(X.show){director(f,t);const near=performance.now()-D.dropAt<3500;S.punch*=near?.7:.15;if(!near&&performance.now()-D.at>1500)S.glitch=Math.min(S.glitch,.06)}drawParts(f,dt);
 
   X.hit*=Math.pow(.004,dt);if(X.hit>.02)f.beat=Math.max(f.beat,X.hit);
   if(X.safe){f.drop*=.35;f.beat*=.7;S.glitch=Math.min(S.glitch,.18);S.wipe=Math.max(S.wipe,0)}
@@ -112,6 +136,7 @@ const EXT=(()=>{
   drawTL(f,performance.now());
  };
  X.key=(k,e)=>{
+  if(X.show&&k!=='h'&&k!=='f'&&k!==' '&&k!=='?')X.show=false;
   if(e.metaKey||e.ctrlKey)return false;
   if('asdf'.includes(k)&&k.length===1){doHit(k);return true}
   if(k==='p'){parts();return true}if(k==='k'){fold();return true}if(k==='?'){toggleHelp();return true}if(k==='escape'){help.classList.remove('on')}

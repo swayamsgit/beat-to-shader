@@ -40,7 +40,7 @@ const KIN={
    split(()=>{ctx.font=`800 ${sz}px ${this.font}`;ctx.textAlign='left';let x=W/2-full/2;ws.forEach((w,i)=>{const on=i<shown,cur=i===shown-1;
     if(!on){ctx.save();ctx.fillStyle='rgba(0,0,0,0)';ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=Math.max(1.5,sz*.014);ctx.strokeText(w,x,H*.44);ctx.restore()}
     else ctx.fillText(w,x,H*.44-(cur?pulse*sz*.07:0));x+=wd[i]+sp})});
-   ctx.save();ctx.shadowBlur=0;ctx.textAlign='center';ctx.fillStyle='rgba(159,228,255,.8)';ctx.font=`600 ${12*dprScale}px "JetBrains Mono",monospace`;ctx.fillText('BAR '+((this.bar||0)+1)+'  ·  LINE '+(((this.bar||0)%this.lines.length)+1)+'/'+this.lines.length,W/2,H*.44+sz*.75);ctx.restore();
+   if(this.meta!==false){ctx.save();ctx.shadowBlur=0;ctx.textAlign='center';ctx.fillStyle='rgba(159,228,255,.8)';ctx.font=`600 ${12*dprScale}px "JetBrains Mono",monospace`;ctx.fillText('BAR '+((this.bar||0)+1)+'  ·  LINE '+(((this.bar||0)%this.lines.length)+1)+'/'+this.lines.length,W/2,H*.44+sz*.75);ctx.restore()}
   }else if(m==='glitch'){
    const line=this.lines[this.lineIdx%this.lines.length],sz=this.fit(ctx,line,W*.88,H*.22,800),prog=Math.min(1,age*4.2),CH='#$%&*+=?/<>01ABCDEFXZ';
    const txt=[...line].map((c,i)=>c===' '?' ':(i/line.length<prog?c:CH[(Math.random()*CH.length)|0])).join('');
