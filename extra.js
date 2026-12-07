@@ -103,14 +103,14 @@ const EXT=(()=>{
  $('#bParts').onclick=parts;$('#bFold').onclick=fold;
  // the show: one tap, the engine performs
  // the show: a directed set (open, build, drop, release), not everything at once
- const BUILD_LOOKS=['frost','void','pulse','nebula'],DROP_LOOKS=['grid','chrome','laser','terrain','storm','tunnel','dots'];
+ const BUILD_LOOKS=['frost','void','pulse','nebula','ember'],DROP_LOOKS=['grid','chrome','laser','terrain','storm','tunnel','dots','vinyl'];
  const D=X.D={n:0,act:'',at:0,beatAt:0,wasBuild:false,bi:0,di:0,dropAt:-99};
  const COPY={
   build:['LISTEN CLOSER / IT IS CHARGING / HOLD YOUR BREATH','THE ROOM GOES QUIET / EVERY BEAT STACKS / HERE IT COMES','LOWER THE LIGHTS / FEEL THE FLOOR TIGHTEN / ALMOST'],
   drop:['LET / IT / BREAK','ALL / IN / NOW','HANDS / UP / LOUD'],
   release:['THE SOUND BECOMES LIGHT / EVERY FREQUENCY GETS A COLOR / NOTHING IS KEYFRAMED','DESCRIBE A LOOK / IT ARRIVES ON THE BEAT / NO TIMELINE NEEDED','RUNS IN YOUR BROWSER / NOTHING IS UPLOADED / BUILT FOR LIVE'],
   outro:'BEAT TO SHADER / FREE AND OPEN SOURCE / PLAY IT YOURSELF'};
- const REL_LOOKS=['bloom','pulse','void','silk'],cp=(arr,n)=>arr[Math.max(0,n-1)%arr.length];
+ const REL_LOOKS=['bloom','pulse','void','silk','vinyl'],cp=(arr,n)=>arr[Math.max(0,n-1)%arr.length];
  const lk=id=>LOOKS.findIndex(l=>l.id===id);
  function act(name,o){D.act=name;D.at=performance.now();D.beatAt=E.f.beats;
   if(o.look)setLook(lk(o.look),true);

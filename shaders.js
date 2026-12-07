@@ -344,5 +344,43 @@ vec3 look(vec2 p){
  col+=base*m*step(.99,hash(id))*uHigh;
  col*=1.+uDrop*1.25;
  return col;
+}`},{id:'ember',name:'EMBER',body:`
+vec3 look(vec2 p){
+ float asp=uRes.x/uRes.y;
+ vec3 col=vec3(.014,.009,.007);
+ float hz=fbm(p*2.6+vec2(0.,-uAcc*.16*uSpeed));
+ col+=vec3(.45,.12,.03)*hz*(.5+.6*uEnergy);
+ col+=vec3(.95,.4,.1)*exp(-(p.y+.62)*2.6)*(.45+.7*uBass*uReact+uDrop*1.1);
+ for(int i=0;i<24;i++){
+  float fi=float(i);
+  vec2 s=hash2(vec2(fi,7.));
+  float sp=(.05+s.y*.11)*uSpeed*(1.+uEnergy*.9);
+  float yy=fract(s.x+uAcc*sp);
+  float xx=(s.y-.5)*asp*1.5+sin(uTime*(1.+s.x*2.)+fi)*.06*(1.+uWarp*2.);
+  xx+=wave(fract(s.x+fi*.17))*.12*uReact;
+  float d=length(p-vec2(xx,yy*1.25-.62));
+  float fade=(1.-yy)*(.7+.3*sin(uTime*6.+fi*3.));
+  vec3 c=mix(vec3(1.,.85,.4),vec3(.9,.2,.05),yy);
+  col+=c*(.0045/(d+.012))*fade*(.5+uBass*uReact+uDrop);
+ }
+ col*=1.+uBeat*uReact*.5;
+ return col;
+}`},{id:'vinyl',name:'VINYL',body:`
+vec3 look(vec2 p){
+ float r=length(p)*2.2;
+ float a=atan(p.y,p.x)+uAcc*(.3+.25*uSpeed);
+ float groove=.5+.5*sin(r*90.);
+ float sweep=pow(.5+.5*cos(a*2.-r*8.),3.);
+ float u=fract(a/6.28318+.5);
+ float amp=spec(u)*uReact;
+ float ring=exp(-abs(r-.55-amp*.28)*38.)*(amp+.06);
+ vec3 col=vec3(.014);
+ col+=vec3(.9,.85,.8)*groove*sweep*.13*(1.+uWarp);
+ vec3 tint=pal(uHue+uCent*.3);
+ col+=tint*ring*(1.+uBeat*uReact*1.5+uDrop*1.3);
+ float lbl=smoothstep(.17,.15,r);
+ col=mix(col,pal(uHue+.5)*(.35+.45*uBass)*(1.+uBeat*.6),lbl);
+ col*=1.+uDrop*1.2;
+ return col;
 }`}
 ];
