@@ -45,7 +45,7 @@ KNOBS.forEach(([k,n])=>{const d=document.createElement('div');d.className='knob'
  d.addEventListener('wheel',e=>{e.preventDefault();S.T[k]=Math.max(0,Math.min(1,S.T[k]-e.deltaY*.001));syncKnobs()},{passive:false});d.addEventListener('dblclick',()=>{S.T[k]={react:.7,speed:.5,warp:.35,grain:.25,hue:0}[k];syncKnobs()})});
 function syncKnobs(){$$('.knob').forEach(d=>{const v=S.T[d.dataset.k];d.querySelector('.dial').style.setProperty('--v',v);d.querySelector('.cap').textContent=Math.round(v*100)})}
 function syncUI(){$$('#pads button').forEach((b,i)=>b.classList.toggle('on',i===S.look));$$('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));$('#bCrt').classList.toggle('on',S.crtT>.5);$('#bAlpha').classList.toggle('on',S.alpha);syncKnobs()}
-function setLook(i,quiet){if(i===S.look)return;S.prev=S.look;S.look=i;S.wipe=0;S.glitch=Math.max(S.glitchT,.9);if(!quiet)toast(LOOKS[i].name);syncUI()}
+function setLook(i,quiet){if(i===S.look)return;S.prev=S.look;S.look=i;S.wipe=0;wipeT0=performance.now();S.glitch=Math.max(S.glitchT,.9);if(!quiet)toast(LOOKS[i].name);syncUI()}
 function setMode(m){S.mode=m;KIN.mode=m;syncUI()}
 $('#txt').addEventListener('input',e=>KIN.setText(e.target.value));
 $('#bCrt').onclick=()=>{S.crtT=S.crtT>.5?0:1;syncUI()};
@@ -123,7 +123,7 @@ addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return
  if(k==='c'){S.crtT=S.crtT>.5?0:1;syncUI()}if(k===' '){e.preventDefault();E.toggle()}if(k==='/'||k==='enter'){e.preventDefault();$('#cmdin').focus()}});
 
 /* ---------- loop ---------- */
-let last=performance.now(),t0=performance.now(),slow=0,frames=0;
+let last=performance.now(),t0=performance.now(),slow=0,frames=0,wipeT0=0;
 const ledEls=$$('#leds i');let lastB=-1;
 function loop(now){
  requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;
@@ -133,7 +133,7 @@ function loop(now){
  // param smoothing
  for(const k in S.P)S.P[k]+=(S.T[k]-S.P[k])*Math.min(1,dt*6);
  S.crt+=(S.crtT-S.crt)*Math.min(1,dt*5);S.glitch=Math.max(S.glitchT,S.glitch*Math.pow(.02,dt));
- if(S.wipe<1.5){S.wipe+=dt*2.6;if(S.wipe>=1){S.wipe=2;S.prev=-1}}
+ if(S.wipe<1.5){S.wipe=(performance.now()-wipeT0)/380;if(S.wipe>=1){S.wipe=2;S.prev=-1}}
  // build cue
  if(f.build>.5&&!wasBuild){wasBuild=true;$('#state').textContent='▲ BUILD';S.cues.filter(c=>c.when==='build').forEach(c=>{applyCfg(c);toast('BUILD · '+(c.note||''))})}
  if(f.build<.2&&wasBuild){wasBuild=false;if($('#state').textContent==='▲ BUILD')$('#state').textContent=''}
