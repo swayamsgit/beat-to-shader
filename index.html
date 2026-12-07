@@ -20,12 +20,13 @@
  <canvas id="spec"></canvas>
  <div id="bottom">
   <div id="cues"></div>
+  <form id="barm" autocomplete="off" title="Arm the current look at an absolute bar number"><span>BAR</span><input id="barmin" type="number" min="1" max="999" placeholder="#"><button type="submit">ARM LOOK</button></form>
   <form id="cmd" autocomplete="off"><span class="pr">›</span><input id="cmdin" placeholder='describe it: "switch to a grainy 1980s CRT oscilloscope on the chorus drop"' spellcheck="false"><button type="submit" title="Apply">↵</button></form>
   <div id="deck">
    <div class="grp" id="sources"><div class="k">SOURCE</div><div class="row"><button data-src="demo">▶ DEMO</button><button data-src="mic">● MIC</button><button data-src="file">⤒ FILE</button></div></div>
    <div class="grp"><div class="k">LOOK · 1–9 0 - =</div><div class="row" id="pads"></div></div>
    <div class="grp"><div class="k">TYPE · Q W E R T</div><div class="row" id="modes"></div><input id="txt" value="FEEL THE DROP / WINTER NEVER SOUNDED THIS LOUD" spellcheck="false" title="Words. Separate lines with /"></div>
-   <div class="grp" id="scenes"><div class="k">SCENES · [ ]</div><div class="row" id="slots"></div><div class="row" style="flex:0;margin-top:6px"><button id="bSave" title="Store the current look in the selected slot">SAVE ▸ SLOT</button></div></div>
+   <div class="grp" id="scenes"><div class="k">SCENES · [ ]</div><div class="row" id="slots"></div><div class="row" style="flex:0;margin-top:6px"><button id="bSave" title="Store the current look in the selected slot">SAVE ▸ SLOT</button><button id="bExport" title="Download all four slots as a scene pack file">EXPORT</button><button id="bImport" title="Load a scene pack file">IMPORT</button></div></div>
    <div class="grp"><div class="k">PERFORM · A S D F</div><div class="row perf"><button data-hit="a">PULSE</button><button data-hit="s">GLITCH</button><button data-hit="d">SLAM</button><button data-hit="f">COLOR</button></div></div>
    <div class="grp"><div class="k">KNOBS</div><div class="row" id="knobs"></div></div>
 </div>
@@ -39,11 +40,12 @@
  <small>Everything runs in your browser. Nothing is uploaded. Headphones recommended.</small>
 </div>
 <div id="help"><div class="card"><button id="hx">✕</button><h3>PLAY IT LIKE AN INSTRUMENT</h3><div class="cols">
-<div><b>LOOKS</b><p>1–9, 0, -, = pick one of 12 shaders</p><b>TYPE</b><p>Q W E R T U Y modes. LYRIC shows your lines, one per bar, a word per beat. Separate lines with /</p><b>SCENES</b><p>[ and ] recall, SAVE stores yours</p></div>
+<div><b>LOOKS</b><p>1–9, 0, -, = pick a shader; pads hold all 15</p><b>TYPE</b><p>Q W E R T U Y modes. LYRIC shows your lines, one per bar, a word per beat. Separate lines with /</p><b>SCENES</b><p>[ and ] recall, SAVE stores yours, EXPORT shares all four as a file</p></div>
 <div><b>PERFORM</b><p>A pulse · S glitch · D slam · F colour</p><b>AUTO-VJ</b><p>V. Plays the show for you</p><b>EFFECTS</b><p>P particles · K fold · C CRT · B camera · N safe mode</p></div>
-<div><b>SAY IT</b><p>Type in the command bar ( / ): "icy blue tunnel on the drop", "every 4 bars go grainy"</p><b>OUTPUT</b><p>REC saves WebM with audio. ALPHA = transparent. LINK shares the look. OBS = browser source.</p><b>H</b><p>hide the interface · F fullscreen · Space pause</p></div>
+<div><b>SAY IT</b><p>Type in the command bar ( / ): "icy blue tunnel on the drop", "every 4 bars go grainy", "at bar 16 switch to laser". The BAR box arms the current look at an exact bar</p><b>OUTPUT</b><p>REC saves WebM with audio. ALPHA = transparent. LINK shares the look. OBS = browser source.</p><b>H</b><p>hide the interface · F fullscreen · Space pause</p></div>
 </div></div></div>
 <div id="toast"></div><div id="drop">DROP AUDIO ANYWHERE</div>
 <input type="file" id="file" accept="audio/*" hidden>
+<input type="file" id="packfile" accept="application/json,.json" hidden>
 <script src="shaders.js"></script><script src="audio.js"></script><script src="kinetic.js"></script><script src="nl.js"></script><script src="app.js"></script><script src="extra.js"></script>
 </body></html>

@@ -29,6 +29,12 @@ const EXT=(()=>{
  function drawSlots(){slots.innerHTML='';for(let i=0;i<4;i++){const b=document.createElement('button');b.textContent=i+1;b.title=slotData(i).n||'Saved scene';b.className=(i===X.sel?'sel ':'')+(saved[i]?'user':'');b.onclick=()=>{X.sel=i;recall(i);drawSlots()};slots.appendChild(b)}}
  function recall(i){const d=slotData(i);applyCfg({look:d.look,react:d.react,speed:d.speed,warp:d.warp,grain:d.grain,hue:d.hue,crt:!!d.crt,mode:d.mode,text:d.t||null});toast('SCENE '+(i+1)+' · '+(d.n||'SAVED'))}
  $('#bSave').onclick=()=>{const o=JSON.parse(stateStr());o.t=$('#txt').value;o.n='MY SCENE '+(X.sel+1);saved[X.sel]=o;try{localStorage.setItem('b2s.scenes',JSON.stringify(saved))}catch(e){}drawSlots();toast('SAVED TO SLOT '+(X.sel+1))};
+ // scene packs: export all four slots as a file, import one back
+ $('#bExport').onclick=()=>{const pack={app:'beat-to-shader',kind:'scene-pack',v:1,scenes:[0,1,2,3].map(i=>slotData(i))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pack,null,1)],{type:'application/json'}));a.download='beat-to-shader-scenes.json';document.body.appendChild(a);a.click();a.remove();toast('SCENE PACK SAVED · SHARE THE FILE')};
+ $('#bImport').onclick=()=>$('#packfile').click();
+ $('#packfile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const j=JSON.parse(r.result);const arr=j&&(j.scenes||j);if(!Array.isArray(arr))throw 0;let n=0;arr.slice(0,4).forEach((d,i)=>{if(d&&d.look&&LOOKS.some(l=>l.id===d.look)){saved[i]=d;n++}});if(!n)throw 0;try{localStorage.setItem('b2s.scenes',JSON.stringify(saved))}catch(e){}drawSlots();toast('IMPORTED '+n+' SCENE'+(n>1?'S':''))}catch(err){toast('NOT A SCENE PACK FILE')}};
+  r.readAsText(f)});
  drawSlots();
  // hits
  function doHit(k){
@@ -97,14 +103,14 @@ const EXT=(()=>{
  $('#bParts').onclick=parts;$('#bFold').onclick=fold;
  // the show: one tap, the engine performs
  // the show: a directed set (open, build, drop, release), not everything at once
- const BUILD_LOOKS=['frost','void','pulse'],DROP_LOOKS=['grid','chrome','laser','terrain','storm','tunnel'];
+ const BUILD_LOOKS=['frost','void','pulse','nebula'],DROP_LOOKS=['grid','chrome','laser','terrain','storm','tunnel','dots'];
  const D=X.D={n:0,act:'',at:0,beatAt:0,wasBuild:false,bi:0,di:0,dropAt:-99};
  const COPY={
   build:['LISTEN CLOSER / IT IS CHARGING / HOLD YOUR BREATH','THE ROOM GOES QUIET / EVERY BEAT STACKS / HERE IT COMES','LOWER THE LIGHTS / FEEL THE FLOOR TIGHTEN / ALMOST'],
   drop:['LET / IT / BREAK','ALL / IN / NOW','HANDS / UP / LOUD'],
   release:['THE SOUND BECOMES LIGHT / EVERY FREQUENCY GETS A COLOR / NOTHING IS KEYFRAMED','DESCRIBE A LOOK / IT ARRIVES ON THE BEAT / NO TIMELINE NEEDED','RUNS IN YOUR BROWSER / NOTHING IS UPLOADED / BUILT FOR LIVE'],
   outro:'BEAT TO SHADER / FREE AND OPEN SOURCE / PLAY IT YOURSELF'};
- const REL_LOOKS=['bloom','pulse','void'],cp=(arr,n)=>arr[Math.max(0,n-1)%arr.length];
+ const REL_LOOKS=['bloom','pulse','void','silk'],cp=(arr,n)=>arr[Math.max(0,n-1)%arr.length];
  const lk=id=>LOOKS.findIndex(l=>l.id===id);
  function act(name,o){D.act=name;D.at=performance.now();D.beatAt=E.f.beats;
   if(o.look)setLook(lk(o.look),true);

@@ -61,8 +61,9 @@ function applyCfg(c,instant){
  S.glitch=Math.max(S.glitch,.7);syncUI();
 }
 function addCue(c){S.cues=S.cues.filter(x=>x.when!==c.when);S.cues.push(c);renderCues()}
-function whenLabel(w){return w==='drop'?'ON DROP':w==='build'?'ON BUILD':w.startsWith('bar:')?'EVERY '+w.slice(4)+' BARS':w.startsWith('beat:')?'EVERY '+w.slice(5)+' BEATS':'NOW'}
+function whenLabel(w){return w==='drop'?'ON DROP':w==='build'?'ON BUILD':w.startsWith('bar:')?'EVERY '+w.slice(4)+' BARS':w.startsWith('beat:')?'EVERY '+w.slice(5)+' BEATS':w.startsWith('at:')?'BAR '+w.slice(3):'NOW'}
 function renderCues(){const el=$('#cues');el.innerHTML='';S.cues.forEach((c,i)=>{const d=document.createElement('div');d.className='cue armed';d.innerHTML=`<span>${whenLabel(c.when)}</span><b>${c.note||'LOOK'}</b><button title="Remove">✕</button>`;d.querySelector('button').onclick=()=>{S.cues.splice(i,1);renderCues()};el.appendChild(d)})}
+$('#barm').addEventListener('submit',e=>{e.preventDefault();const n=parseInt($('#barmin').value,10);if(!n||n<1||n>999)return;const o=JSON.parse(stateStr());o.text=o.t;delete o.t;o.when='at:'+n;o.note=LOOKS[S.look].name+' @ BAR '+n;addCue(o);toast('ARMED \u00b7 BAR '+n+' \u00b7 '+LOOKS[S.look].name);$('#barmin').value=''});
 $('#cmd').addEventListener('submit',async e=>{e.preventDefault();const v=$('#cmdin').value.trim();if(!v)return;const f=$('#cmd');f.classList.add('busy');
  const cfg=await NL.resolve(v,stateStr());f.classList.remove('busy');
  if(!cfg){toast("COULDN'T READ THAT. TRY A LOOK, COLOR OR MOOD");return}
@@ -71,7 +72,10 @@ $('#cmd').addEventListener('submit',async e=>{e.preventDefault();const v=$('#cmd
  $('#cmdin').value='';$('#cmdin').blur()});
 E.on((t,f)=>{
  if(t==='beat'){S.beatInBar=(S.beatInBar+1)%4;KIN.beat(E.f.beats,Math.floor(E.f.beats/4));S.glitch=Math.max(S.glitch,S.glitchT+(f.beat>.9?.22:0));
-  S.cues.forEach(c=>{const m=c.when.match(/^(bar|beat):(\d+)/);if(m){const n=+m[2]*(m[1]==='bar'?4:1);if(E.f.beats%n===0)applyCfg(c)}})}
+  S.cues.forEach(c=>{const m=c.when.match(/^(bar|beat):(\d+)/);if(m){const n=+m[2]*(m[1]==='bar'?4:1);if(E.f.beats%n===0)applyCfg(c)}})
+  let absFire=false;
+  S.cues=S.cues.filter(c=>{const a=c.when.match(/^at:(\d+)$/);if(a&&E.f.beats>=+a[1]*4){applyCfg(c);toast('BAR '+a[1]+' \u00b7 '+(c.note||''));absFire=true;return false}return true});
+  if(absFire)renderCues()}
  if(t==='drop'){$('#state').textContent='▼ DROP';setTimeout(()=>{if($('#state').textContent==='▼ DROP')$('#state').textContent=''},1800);flash(.5);S.glitch=1;
   S.cues.filter(c=>c.when==='drop').forEach(c=>{applyCfg(c);toast('DROP · '+(c.note||''))})}
 });

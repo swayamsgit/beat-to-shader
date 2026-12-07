@@ -293,5 +293,56 @@ vec3 look(vec2 p){
  col*=smoothstep(.15,.17,r);
  col*=1.+uDrop*1.4;
  return col;
+}`},
+{id:'silk',name:'SILK',body:`
+vec3 look(vec2 p){
+ float asp=uRes.x/uRes.y;
+ vec3 col=vec3(0.);
+ for(int i=0;i<4;i++){
+  float fi=float(i);
+  float u=p.x/asp+.5;
+  float ph=uAcc*(.12+fi*.035)*uSpeed+fi*2.1+uTime*.05;
+  float y=sin(p.x*(2.2+fi*.7)+ph)*.16*(1.+uWarp*1.4)+sin(p.x*5.3-ph*1.6)*.05;
+  y+=wave(u+fi*.13)*.20*uReact*(1.+uBass*.8);
+  float d=abs(p.y-.24+fi*.16+y);
+  vec3 c=pal(uHue+fi*.17+uCent*.22);
+  col+=c*(.0038/(d+.007))*(.30+.85*uEnergy)*(1.+uBeat*uReact*1.3+uDrop*1.2);
+  col+=c*exp(-d*20.)*.06;
+ }
+ return col;
+}`},
+{id:'nebula',name:'NEBULA',body:`
+vec3 look(vec2 p){
+ float t=uAcc*.05*uSpeed+uTime*.015;
+ vec2 q=p*(1.5+uWarp*1.5)+vec2(t,-t*.6);
+ float n=fbm(q+fbm(q*1.7+uBass*.5));
+ vec3 col=mix(vec3(.012,.006,.035),pal(uHue+.6),pow(n,2.4))*(.6+n);
+ col+=pal(uHue+.78)*pow(n,4.5)*1.5*(1.+uMid*uReact*1.2);
+ vec2 g=floor(p*230.+7.);
+ float st=step(.9965,hash(g));
+ col+=st*(.25+1.2*uHigh)*(.4+.6*sin(uTime*2.5+hash(g)*40.));
+ col+=pal(uHue+.12)*exp(-length(p)*2.4)*uBass*uReact*.4;
+ col*=1.+uBeat*uReact*.45+uDrop*1.15;
+ return col;
+}`},
+{id:'dots',name:'DOTS',body:`
+vec3 look(vec2 p){
+ float asp=uRes.x/uRes.y;
+ vec2 g=p/vec2(asp,1.);
+ vec2 cell=vec2(30.,17.);
+ vec2 id=floor(g*cell+cell*.5);
+ vec2 f=fract(g*cell+cell*.5)-.5;
+ float u=(id.x+.5)/cell.x;
+ float amp=spec(clamp(u,.02,.98))*(.55+.85*uReact);
+ float lvl=(id.y+.5)/cell.y;
+ float on=step(lvl,amp+uBass*.12);
+ float d=length(f);
+ float m=smoothstep(.33,.27,d);
+ vec3 base=pal(uHue+lvl*.45+uCent*.2);
+ vec3 col=base*m*.07;
+ col+=base*m*on*(.35+1.1*uEnergy)*(1.+uBeat*1.5);
+ col+=base*m*step(.99,hash(id))*uHigh;
+ col*=1.+uDrop*1.25;
+ return col;
 }`}
 ];
