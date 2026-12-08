@@ -7,7 +7,8 @@ Audio in. Light out. A live visuals instrument that runs in the browser: it list
 ![Chrome look](docs/1-look-chrome.png)
 ![Scope look with CRT](docs/2-look-scope-crt.png)
 ![New looks and camera layer](docs/3-new-looks.png)
-![Mosaic look, one of eighteen](docs/4-look-mosaic.png)
+![Mosaic look, one of nineteen](docs/4-look-mosaic.png)
+![Comet look](docs/5-look-comet.png)
 
 Built for the Creators AI Winter Challenge.
 
@@ -15,7 +16,7 @@ Built for the Creators AI Winter Challenge.
 
 - **Sources:** built-in synthesized demo track, live microphone, or any audio file (drag and drop).
 - **Analysis (Web Audio API, in the browser):** bass / mid / high bands, spectral-flux onset detection, BPM estimate, build and drop detection, a simple energy and brightness based mood readout. No audio leaves the page.
-- **Eighteen GLSL looks:** Aurora, Scope (real waveform and spectrum ring), Grid (synthwave), Chrome (liquid metal), Tunnel (prism kaleidoscope), Frost (ice and snow), Sonar (radial spectrum with ping rings), Storm (warp streaks that stretch on builds), Bloom (metaballs per band), Laser (beam fan), Terrain (wireframe ridges), Void (black-hole accretion disk), Silk (flowing waveform ribbons), Nebula (deep-space clouds and stars), Dots (dot-matrix equalizer wall), Ember (rising fire sparks), Vinyl (spinning record grooves with a spectrum ring), Mosaic (stained-glass tiles that glow with the spectrum). Glitch wipe between looks, CRT / scanline / grain post effects.
+- **Nineteen GLSL looks:** Aurora, Scope (real waveform and spectrum ring), Grid (synthwave), Chrome (liquid metal), Tunnel (prism kaleidoscope), Frost (ice and snow), Sonar (radial spectrum with ping rings), Storm (warp streaks that stretch on builds), Bloom (metaballs per band), Laser (beam fan), Terrain (wireframe ridges), Void (black-hole accretion disk), Silk (flowing waveform ribbons), Nebula (deep-space clouds and stars), Dots (dot-matrix equalizer wall), Ember (rising fire sparks), Vinyl (spinning record grooves with a spectrum ring), Mosaic (stained-glass tiles that glow with the spectrum), Comet (meteor streaks over a starfield). Glitch wipe between looks, CRT / scanline / grain post effects.
 - **Kinetic type:** slam, stack, wave, marquee, glitch-decode. Words react to every beat with RGB split.
 - **Natural-language control:** type "switch to a grainy 1980s CRT oscilloscope on the chorus drop". A Gemini call (free tier, server side in a Cloudflare Pages Function) turns it into a look config and a trigger. A local keyword parser runs if the model is unavailable. Triggers: now, on the drop, on the build, every N bars or beats, at bar N.
 - **Output:** record canvas plus audio to WebM, with an alpha (transparent) mode, a shareable look link, and an OBS browser source URL (`?obs=1`).
