@@ -14,9 +14,9 @@ Built for the Creators AI Winter Challenge.
 
 - **Sources:** built-in synthesized demo track, live microphone, or any audio file (drag and drop).
 - **Analysis (Web Audio API, in the browser):** bass / mid / high bands, spectral-flux onset detection, BPM estimate, build and drop detection, a simple energy and brightness based mood readout. No audio leaves the page.
-- **Twelve GLSL looks:** Aurora, Scope (real waveform and spectrum ring), Grid (synthwave), Chrome (liquid metal), Tunnel (prism kaleidoscope), Frost (ice and snow), Sonar (radial spectrum with ping rings), Storm (warp streaks that stretch on builds), Bloom (metaballs per band), Laser (beam fan), Terrain (wireframe ridges), Void (black-hole accretion disk). Glitch wipe between looks, CRT / scanline / grain post effects.
+- **Eighteen GLSL looks:** Aurora, Scope (real waveform and spectrum ring), Grid (synthwave), Chrome (liquid metal), Tunnel (prism kaleidoscope), Frost (ice and snow), Sonar (radial spectrum with ping rings), Storm (warp streaks that stretch on builds), Bloom (metaballs per band), Laser (beam fan), Terrain (wireframe ridges), Void (black-hole accretion disk), Silk (flowing waveform ribbons), Nebula (deep-space clouds and stars), Dots (dot-matrix equalizer wall), Ember (rising fire sparks), Vinyl (spinning record grooves with a spectrum ring), Mosaic (stained-glass tiles that glow with the spectrum). Glitch wipe between looks, CRT / scanline / grain post effects.
 - **Kinetic type:** slam, stack, wave, marquee, glitch-decode. Words react to every beat with RGB split.
-- **Natural-language control:** type "switch to a grainy 1980s CRT oscilloscope on the chorus drop". A Gemini call (free tier, server side in a Cloudflare Pages Function) turns it into a look config and a trigger. A local keyword parser runs if the model is unavailable. Triggers: now, on the drop, on the build, every N bars or beats.
+- **Natural-language control:** type "switch to a grainy 1980s CRT oscilloscope on the chorus drop". A Gemini call (free tier, server side in a Cloudflare Pages Function) turns it into a look config and a trigger. A local keyword parser runs if the model is unavailable. Triggers: now, on the drop, on the build, every N bars or beats, at bar N.
 - **Output:** record canvas plus audio to WebM, with an alpha (transparent) mode, a shareable look link, and an OBS browser source URL (`?obs=1`).
 
 - **Watch the show:** one tap on the intro screen starts a directed set on the demo track with the interface hidden: a calm open, a build, a hard cut on the drop (one look, one burst of particles, a few slammed words), then a quiet release. Looks rotate every drop. Press `H` for the controls.
@@ -25,7 +25,7 @@ Built for the Creators AI Winter Challenge.
 - **Help overlay:** press `?` for every key and tip.
 - **Auto-VJ:** the engine switches look, type mode, hue and CRT on every drop and rotates looks every 8 bars.
 - **Camera layer:** webcam edge detection tinted by the current look and kicked by the beat. Frames stay in the browser.
-- **Scenes:** four slots with built-in presets; save your own (stored in localStorage).
+- **Scenes:** four slots with built-in presets; save your own (stored in localStorage). Export a whole set as a scene pack file (looks, knobs, modes) and import one back to share a rig between machines.
 - **Timeline:** rolling energy graph with drop and build markers.
 - **Perform:** pads and keys A S D F (pulse, glitch, word slam, colour jump), plus Web MIDI (notes 36-44 select looks, other notes hit, CC 1-5 drive the knobs).
 - **Safe mode:** removes flashes and softens glitch and drop effects for photosensitive viewers.
