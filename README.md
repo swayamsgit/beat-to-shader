@@ -7,6 +7,7 @@ Audio in. Light out. A live visuals instrument that runs in the browser: it list
 ![Chrome look](docs/1-look-chrome.png)
 ![Scope look with CRT](docs/2-look-scope-crt.png)
 ![New looks and camera layer](docs/3-new-looks.png)
+![Mosaic look, one of eighteen](docs/4-look-mosaic.png)
 
 Built for the Creators AI Winter Challenge.
 
