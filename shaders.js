@@ -382,5 +382,30 @@ vec3 look(vec2 p){
  col=mix(col,pal(uHue+.5)*(.35+.45*uBass)*(1.+uBeat*.6),lbl);
  col*=1.+uDrop*1.2;
  return col;
+}`},{id:'mosaic',name:'MOSAIC',body:`
+vec3 look(vec2 p){
+ float asp=uRes.x/uRes.y;
+ float t=uAcc*.03*uSpeed;
+ vec2 q=vec2(p.x/asp,p.y)*(2.4+uWarp*3.)+vec2(t,-t*.6);
+ vec2 g=q*4.;
+ vec2 ip=floor(g), fp=fract(g);
+ float d1=8.,d2=8.; vec2 cid=vec2(0.);
+ for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+  vec2 o=vec2(float(i),float(j));
+  vec2 cell=ip+o;
+  vec2 rp=o+vec2(hash(cell),hash(cell+7.3))*(.55+.35*sin(uTime*.5+hash(cell+3.7)*6.28318))-fp;
+  float d=dot(rp,rp);
+  if(d<d1){d2=d1;d1=d;cid=cell;}else if(d<d2){d2=d;}
+ }
+ float edge=d2-d1;
+ float ang=atan(cid.y,cid.x)/6.28318+.5;
+ float amp=spec(clamp(ang,.02,.98))*(.5+uReact);
+ vec3 tint=pal(uHue+hash(cid)*.55+uCent*.22);
+ vec3 col=tint*(.08+.30*hash(cid+3.1));
+ col+=tint*amp*(.55+.65*uEnergy)*(1.+uBeat*uReact*1.4);
+ col*=smoothstep(.0,.045,edge)*.85+.15;
+ col+=pal(uHue+.9)*exp(-length(p)*3.)*uBass*uReact*.5;
+ col*=1.+uBeat*uReact*.35+uDrop*1.15;
+ return col;
 }`}
 ];

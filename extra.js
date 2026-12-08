@@ -103,7 +103,7 @@ const EXT=(()=>{
  $('#bParts').onclick=parts;$('#bFold').onclick=fold;
  // the show: one tap, the engine performs
  // the show: a directed set (open, build, drop, release), not everything at once
- const BUILD_LOOKS=['frost','void','pulse','nebula','ember'],DROP_LOOKS=['grid','chrome','laser','terrain','storm','tunnel','dots','vinyl'];
+ const BUILD_LOOKS=['frost','void','pulse','nebula','ember','mosaic'],DROP_LOOKS=['grid','chrome','laser','terrain','storm','tunnel','dots','vinyl'];
  const D=X.D={n:0,act:'',at:0,beatAt:0,wasBuild:false,bi:0,di:0,dropAt:-99};
  const COPY={
   build:['LISTEN CLOSER / IT IS CHARGING / HOLD YOUR BREATH','THE ROOM GOES QUIET / EVERY BEAT STACKS / HERE IT COMES','LOWER THE LIGHTS / FEEL THE FLOOR TIGHTEN / ALMOST'],
