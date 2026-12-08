@@ -407,5 +407,32 @@ vec3 look(vec2 p){
  col+=pal(uHue+.9)*exp(-length(p)*3.)*uBass*uReact*.5;
  col*=1.+uBeat*uReact*.35+uDrop*1.15;
  return col;
+}`},{id:'comet',name:'COMET',body:`
+vec3 look(vec2 p){
+ float asp=uRes.x/uRes.y;
+ vec2 q=vec2(p.x/asp,p.y);
+ vec3 col=vec3(.006,.005,.012);
+ vec2 sg=floor(q*220.+3.);
+ col+=step(.997,hash(sg))*(.25+uHigh)*(.5+.5*sin(uTime*3.+hash(sg)*50.));
+ for(int i=0;i<7;i++){
+  float fi=float(i);
+  vec2 h=vec2(hash(vec2(fi,1.7)),hash(vec2(fi,9.2)));
+  vec2 dir=normalize(vec2(h.x-.3,h.y-.35)+vec2(.4,.15));
+  float sp=.22+h.x*.3+uSpeed*.18;
+  float per=1.4+h.y*1.6;
+  float ph=mod(uAcc*sp+fi*1.31,per)/per;
+  vec2 pos=vec2(-.65,-.15)+vec2(h.x*.35,h.y*.55)+dir*ph*1.9;
+  vec2 rel=q-pos;
+  float along=dot(rel,dir);
+  float side=abs(dot(rel,vec2(-dir.y,dir.x)));
+  float trail=smoothstep(.14,0.,-along)*smoothstep(.012,.001,side)*step(along,.01);
+  float head=exp(-dot(rel,rel)*2400.);
+  float energy=(.4+.8*uEnergy)*(1.+uBeat*uReact*1.5+uDrop*1.3);
+  vec3 c=pal(uHue+fi*.11+uCent*.2);
+  col+=c*(trail*.5+head*1.7)*energy;
+ }
+ col+=pal(uHue+.75)*exp(-abs(p.y+.42)*6.)*uBass*uReact*.35;
+ col*=1.+uDrop*1.1;
+ return col;
 }`}
 ];
