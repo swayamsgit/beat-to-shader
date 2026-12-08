@@ -106,6 +106,7 @@ let rec=null,chunks=[],xc,xx;
 $('#bRec').onclick=()=>{
  if(rec){rec.stop();return}
  if(!E.ctx||E.kind==='none'){toast('START A SOURCE FIRST');return}
+ if(E.ctx.state!=='running'){try{E.ctx.resume()}catch(e){}}
  xc=document.createElement('canvas');xc.width=glc.width;xc.height=glc.height;xx=xc.getContext('2d');
  const vs=xc.captureStream(30),mix=new MediaStream([...vs.getVideoTracks(),...E.rec.stream.getAudioTracks()]);
  const types=S.alpha?['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']:['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
